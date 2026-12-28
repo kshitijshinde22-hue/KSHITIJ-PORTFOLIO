@@ -13,7 +13,7 @@ const CATS = {
 
 const BANK   = 'High-Throughput Banking & Transaction Engine';
 const HEALTH = 'Healthcare ERP & Booking Engine';
-const FOLIO  = '3D Cyberpunk Portfolio';
+const FOLIO  = 'Interactive Cyberpunk Portfolio';
 const INV    = 'Real-Time Task & Inventory SaaS';
 
 const SKILLS = [

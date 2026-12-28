@@ -338,7 +338,7 @@ const CommandPalette = ({ isOpen, onClose, scrollTo, audioActive, onToggleAudio 
                 handleClose();
               }
             }}
-            className="w-full bg-transparent text-white font-mono text-sm placeholder-zinc-500 focus:outline-none cursor-none"
+            className="w-full bg-transparent text-white font-mono text-sm placeholder-zinc-500 focus:outline-none cursor-text"
           />
           <button
             type="button"
@@ -449,7 +449,7 @@ const Navbar = ({ lenisRef, onOpenCmd, audioActive, onToggleAudio }) => {
           onMouseLeave={() => window.dispatchEvent(new CustomEvent("cursorLeave"))}
           className="hover:text-white transition-colors cursor-none relative group py-1"
         >
-          THE ARCHITECT
+          THE DEVELOPER
           <span className="absolute bottom-0 left-0 w-0 h-[1px] bg-red-600 transition-all duration-300 group-hover:w-full"></span>
         </button>
         <button
@@ -628,10 +628,166 @@ const TiltCard = ({ item, onSelect }) => {
 };
 
 // ==========================================
+// CONTACT MODAL (CLICK-TO-OPEN FORM)
+// ==========================================
+const CONTACT_EMAIL = 'kshitijshinde1870@gmail.com';
+
+const ContactModal = ({ isOpen, onClose }) => {
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [message, setMessage] = useState('');
+  const [copied, setCopied] = useState(false);
+  const [status, setStatus] = useState('');
+
+  if (!isOpen) return null;
+
+  const handleClose = () => {
+    setStatus('');
+    onClose();
+  };
+
+  const handleCopyEmail = async () => {
+    soundFx.playClick();
+    try {
+      await navigator.clipboard.writeText(CONTACT_EMAIL);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setStatus(`Copy failed — please email ${CONTACT_EMAIL} directly.`);
+    }
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    soundFx.playClick();
+    const subject = encodeURIComponent(`Project Inquiry from ${name.trim() || 'Website Visitor'}`);
+    const body = encodeURIComponent(
+      `Name: ${name.trim()}\nEmail: ${email.trim()}\n\n${message.trim()}`
+    );
+    window.location.href = `mailto:${CONTACT_EMAIL}?subject=${subject}&body=${body}`;
+    setStatus(`Opening your mail app to send to ${CONTACT_EMAIL}.`);
+  };
+
+  return (
+    <div
+      onClick={(e) => {
+        if (e.target === e.currentTarget) {
+          soundFx.playClick();
+          handleClose();
+        }
+      }}
+      onWheel={(e) => e.stopPropagation()}
+      className="fixed inset-0 z-[130] flex items-center justify-center p-4 sm:p-6 bg-black/80 backdrop-blur-xl"
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        onWheel={(e) => e.stopPropagation()}
+        className="relative w-full max-w-lg bg-zinc-950 border border-red-600/50 rounded-3xl p-6 sm:p-8 shadow-[0_0_60px_rgba(220,38,38,0.22)]"
+      >
+        <button
+          type="button"
+          onClick={() => {
+            soundFx.playClick();
+            handleClose();
+          }}
+          onMouseEnter={() => soundFx.playHover()}
+          className="absolute top-5 right-5 text-zinc-400 hover:text-white font-mono text-[10px] border border-zinc-800 hover:border-red-600/60 px-2.5 py-1 rounded-full transition-colors cursor-none"
+        >
+          [ ESC ]
+        </button>
+
+        <span className="text-[11px] font-mono text-red-500 uppercase tracking-[0.25em] block mb-2">
+          // DIRECT TRANSMISSION
+        </span>
+        <h3 className="text-2xl sm:text-3xl font-black text-white uppercase mb-3">
+          Contact Me
+        </h3>
+
+        <div className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-zinc-900/70 border border-zinc-800 mb-5 font-mono text-xs">
+          <a
+            href={`mailto:${CONTACT_EMAIL}`}
+            onClick={() => soundFx.playClick()}
+            onMouseEnter={() => soundFx.playHover()}
+            className="text-zinc-200 hover:text-red-400 transition-colors cursor-none break-all"
+          >
+            {CONTACT_EMAIL}
+          </a>
+          <button
+            type="button"
+            onClick={handleCopyEmail}
+            onMouseEnter={() => soundFx.playHover()}
+            className="text-[10px] uppercase tracking-widest px-2.5 py-1 rounded-md border border-zinc-700 hover:border-red-600/60 text-zinc-300 hover:text-white bg-zinc-950 transition-colors cursor-none shrink-0"
+          >
+            {copied ? 'COPIED ✓' : 'COPY EMAIL'}
+          </button>
+        </div>
+
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div>
+            <label className="block font-mono text-[10px] uppercase tracking-widest text-zinc-400 mb-1.5">
+              Name
+            </label>
+            <input
+              type="text"
+              required
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="Your name"
+              className="w-full rounded-xl bg-zinc-900/70 border border-zinc-800 focus:border-red-600/70 px-4 py-3 text-sm text-white placeholder-zinc-500 focus:outline-none transition-colors cursor-text"
+            />
+          </div>
+
+          <div>
+            <label className="block font-mono text-[10px] uppercase tracking-widest text-zinc-400 mb-1.5">
+              Email
+            </label>
+            <input
+              type="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="you@example.com"
+              className="w-full rounded-xl bg-zinc-900/70 border border-zinc-800 focus:border-red-600/70 px-4 py-3 text-sm text-white placeholder-zinc-500 focus:outline-none transition-colors cursor-text"
+            />
+          </div>
+
+          <div>
+            <label className="block font-mono text-[10px] uppercase tracking-widest text-zinc-400 mb-1.5">
+              Message
+            </label>
+            <textarea
+              required
+              rows={4}
+              value={message}
+              onChange={(e) => setMessage(e.target.value)}
+              placeholder="Tell me about your project..."
+              className="w-full rounded-xl bg-zinc-900/70 border border-zinc-800 focus:border-red-600/70 px-4 py-3 text-sm text-white placeholder-zinc-500 focus:outline-none transition-colors resize-none cursor-text"
+            />
+          </div>
+
+          {status && (
+            <p className="font-mono text-[11px] text-emerald-400">{status}</p>
+          )}
+
+          <button
+            type="submit"
+            onMouseEnter={() => soundFx.playHover()}
+            className="w-full py-3.5 bg-red-600 hover:bg-red-700 font-mono text-xs font-bold tracking-widest text-white uppercase rounded-xl transition-colors shadow-[0_0_20px_rgba(220,38,38,0.35)] cursor-none"
+          >
+            SEND MESSAGE →
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+};
+
+// ==========================================
 // FOOTER & KINETIC MARQUEE SECTION
 // ==========================================
-const Footer = () => {
+const Footer = ({ onOpenContact }) => {
   const footerRef = useRef(null);
+  const [copiedFooterEmail, setCopiedFooterEmail] = useState(false);
 
   useGSAP(() => {
     gsap.to(".marquee-track", {
@@ -646,8 +802,19 @@ const Footer = () => {
     { label: 'GitHub', url: 'https://github.com/kshitijshinde22-hue' },
     { label: 'LinkedIn', url: 'https://www.linkedin.com/in/kshitij-shinde-3b02622b5' },
     { label: 'Instagram', url: 'https://www.instagram.com/know_the_kshitij/' },
-    { label: 'Email', url: 'mailto:kshitijshinde1870@gmail.com' }
+    { label: 'Email', url: `mailto:${CONTACT_EMAIL}` }
   ];
+
+  const handleCopyFooterEmail = async () => {
+    soundFx.playClick();
+    try {
+      await navigator.clipboard.writeText(CONTACT_EMAIL);
+      setCopiedFooterEmail(true);
+      setTimeout(() => setCopiedFooterEmail(false), 2000);
+    } catch {
+      window.location.href = `mailto:${CONTACT_EMAIL}`;
+    }
+  };
 
   return (
     <footer ref={footerRef} id="contact" className="relative w-full bg-black border-t border-zinc-900 overflow-hidden z-40 pb-10">
@@ -656,7 +823,7 @@ const Footer = () => {
           {[...Array(2)].map((_, i) => (
             <div key={i} className="flex gap-12 items-center shrink-0">
               <span>// KSHITIJ</span>
-              <span>// FULL STACK ARCHITECT</span>
+              <span>// FULL STACK DEVELOPER</span>
               <span>// PREMIUM CLIENT SERVICES</span>
               <span>// HIGH PERFORMANCE SYSTEMS</span>
             </div>
@@ -675,34 +842,73 @@ const Footer = () => {
           onMouseLeave={() => window.dispatchEvent(new CustomEvent("cursorLeave"))}
           onClick={() => {
             soundFx.playClick();
-            window.location.href = "mailto:kshitijshinde1870@gmail.com";
+            onOpenContact();
           }}
         >
           LET'S BUILD.
         </h1>
 
-        <div className="flex flex-wrap gap-8 md:gap-16 mt-20 border-t border-zinc-900 pt-10 w-full justify-center">
-          {links.map((link) => (
-            <button
-              key={link.label}
-              className="text-zinc-400 hover:text-white font-mono text-sm tracking-widest uppercase transition-colors cursor-none bg-transparent border-none p-0"
+        <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
+          <button
+            type="button"
+            onClick={() => {
+              soundFx.playClick();
+              onOpenContact();
+            }}
+            onMouseEnter={() => {
+              soundFx.playHover();
+              window.dispatchEvent(new CustomEvent("cursorHover", { detail: "MSG" }));
+            }}
+            onMouseLeave={() => window.dispatchEvent(new CustomEvent("cursorLeave"))}
+            className="px-7 py-3.5 rounded-full bg-red-600 hover:bg-red-700 text-white font-mono text-xs font-bold tracking-[0.2em] uppercase transition-colors shadow-[0_0_24px_rgba(220,38,38,0.4)] cursor-none"
+          >
+            CONTACT ME →
+          </button>
+
+          <div className="flex items-center gap-2.5 px-4 py-2.5 rounded-full bg-zinc-950 border border-zinc-800 font-mono text-xs text-zinc-300">
+            <a
+              href={`mailto:${CONTACT_EMAIL}`}
+              onClick={() => soundFx.playClick()}
               onMouseEnter={() => {
                 soundFx.playHover();
-                window.dispatchEvent(new CustomEvent("cursorHover", { detail: "LINK" }));
+                window.dispatchEvent(new CustomEvent("cursorHover", { detail: "MAIL" }));
               }}
               onMouseLeave={() => window.dispatchEvent(new CustomEvent("cursorLeave"))}
-              onClick={() => {
-                soundFx.playClick();
-                if (link.url.startsWith('mailto:')) {
-                  window.location.href = link.url;
-                } else {
-                  window.open(link.url, '_blank', 'noopener,noreferrer');
-                }
-              }}
+              className="hover:text-red-400 transition-colors cursor-none"
             >
-              {link.label}
+              {CONTACT_EMAIL}
+            </a>
+            <button
+              type="button"
+              onClick={handleCopyFooterEmail}
+              onMouseEnter={() => soundFx.playHover()}
+              className="text-[10px] tracking-widest uppercase text-zinc-400 hover:text-white border border-zinc-700 hover:border-red-600/60 px-2 py-0.5 rounded-full transition-colors cursor-none"
+            >
+              {copiedFooterEmail ? 'COPIED ✓' : 'COPY'}
             </button>
-          ))}
+          </div>
+        </div>
+
+        <div className="flex flex-wrap gap-8 md:gap-16 mt-16 border-t border-zinc-900 pt-10 w-full justify-center">
+          {links.map((link) => {
+            const isMail = link.url.startsWith('mailto:');
+            return (
+              <a
+                key={link.label}
+                href={link.url}
+                {...(isMail ? {} : { target: '_blank', rel: 'noopener noreferrer' })}
+                className="text-zinc-400 hover:text-white font-mono text-sm tracking-widest uppercase transition-colors cursor-none"
+                onMouseEnter={() => {
+                  soundFx.playHover();
+                  window.dispatchEvent(new CustomEvent("cursorHover", { detail: "LINK" }));
+                }}
+                onMouseLeave={() => window.dispatchEvent(new CustomEvent("cursorLeave"))}
+                onClick={() => soundFx.playClick()}
+              >
+                {link.label}
+              </a>
+            );
+          })}
         </div>
       </div>
     </footer>
@@ -857,7 +1063,7 @@ const ArchitectProfileSection = ({ loading }) => {
       icon: "☕",
       badge: "ENTERPRISE BACKEND",
       desc: "High-concurrency multithreading, REST microservices, low-latency execution.",
-      border: "border-red-600/60",
+      hoverBorder: "hover:border-red-600/60",
       tag: "ENTERPRISE CORE",
       tagColor: "text-red-400 bg-red-950/60 border-red-800/50",
     },
@@ -867,7 +1073,7 @@ const ArchitectProfileSection = ({ loading }) => {
       icon: "🐍",
       badge: "DATA & API ENGINES",
       desc: "Robust backend services, dynamic AJAX engines, scalable SaaS architectures.",
-      border: "border-amber-500/60",
+      hoverBorder: "hover:border-amber-500/60",
       tag: "BACKEND & APIs",
       tagColor: "text-amber-400 bg-amber-950/60 border-amber-800/50",
     },
@@ -876,8 +1082,8 @@ const ArchitectProfileSection = ({ loading }) => {
       name: "React 19 & GSAP",
       icon: "⚛️",
       badge: "60FPS MOTION UI",
-      desc: "State-of-the-art interactive frontends, WebGL/Canvas, Lenis inertia scroll.",
-      border: "border-cyan-500/60",
+      desc: "State-of-the-art interactive frontends, Canvas 2D visuals, Lenis inertia scroll.",
+      hoverBorder: "hover:border-cyan-500/60",
       tag: "60FPS MOTION UI",
       tagColor: "text-cyan-400 bg-cyan-950/60 border-cyan-800/50",
     },
@@ -887,7 +1093,7 @@ const ArchitectProfileSection = ({ loading }) => {
       icon: "🐬",
       badge: "ACID TRANSACTIONS",
       desc: "Row-level locking, complex indexing, bulletproof data consistency.",
-      border: "border-blue-500/60",
+      hoverBorder: "hover:border-blue-500/60",
       tag: "ACID TRANSACTIONS",
       tagColor: "text-blue-400 bg-blue-950/60 border-blue-800/50",
     },
@@ -897,7 +1103,7 @@ const ArchitectProfileSection = ({ loading }) => {
       icon: "🐘",
       badge: "HIGH-VOLUME DATA",
       desc: "JSONB document querying, relational integrity, enterprise schema modeling.",
-      border: "border-indigo-500/60",
+      hoverBorder: "hover:border-indigo-500/60",
       tag: "HIGH CONCURRENCY",
       tagColor: "text-indigo-400 bg-indigo-950/60 border-indigo-800/50",
     },
@@ -907,7 +1113,7 @@ const ArchitectProfileSection = ({ loading }) => {
       icon: "🐙",
       badge: "VCS & COLLABORATION",
       desc: "Trunk-based development, branch rebasing, PR code reviews, and GitHub Actions CI.",
-      border: "border-orange-500/60",
+      hoverBorder: "hover:border-orange-500/60",
       tag: "VCS & WORKFLOWS",
       tagColor: "text-orange-400 bg-orange-950/60 border-orange-800/50",
     },
@@ -917,7 +1123,7 @@ const ArchitectProfileSection = ({ loading }) => {
       icon: "☁️",
       badge: "CONTAINER & INFRA",
       desc: "Multi-stage Docker containerization, Nginx reverse proxy, and zero-downtime pipelines.",
-      border: "border-purple-500/60",
+      hoverBorder: "hover:border-purple-500/60",
       tag: "CI/CD & DOCKER",
       tagColor: "text-purple-400 bg-purple-950/60 border-purple-800/50",
     },
@@ -926,8 +1132,8 @@ const ArchitectProfileSection = ({ loading }) => {
       name: "Client Systems & Portfolios",
       icon: "💼",
       badge: "PRODUCTION DELIVERY",
-      desc: "Architecting, building, and deploying custom web systems and bespoke portfolio applications delivered to real clients.",
-      border: "border-emerald-500/60",
+      desc: "Designing, building, and deploying custom web systems and bespoke portfolio applications delivered to real clients.",
+      hoverBorder: "hover:border-emerald-500/60",
       tag: "COMMERCIAL DELIVERY",
       tagColor: "text-emerald-400 bg-emerald-950/60 border-emerald-800/50",
     },
@@ -957,7 +1163,7 @@ const ArchitectProfileSection = ({ loading }) => {
             {[...Array(2)].map((_, i) => (
               <div key={i} className="flex gap-12 items-center shrink-0">
                 <span>✦ HIGH PERFORMANCE SYSTEMS</span>
-                <span>✦ FULL STACK ARCHITECT</span>
+                <span>✦ FULL STACK DEVELOPER</span>
                 <span>✦ JAVA & PYTHON CONCURRENCY</span>
                 <span>✦ REACT & 60FPS MOTION</span>
                 <span>✦ MYSQL & POSTGRESQL</span>
@@ -1015,7 +1221,7 @@ const ArchitectProfileSection = ({ loading }) => {
               <div className="relative w-full h-full rounded-2xl overflow-hidden bg-zinc-900">
                 <img
                   src="/kshitij-portrait.jpg"
-                  alt="Kshitij - Software Architect"
+                  alt="Kshitij - Full-Stack Developer"
                   className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700 ease-out filter contrast-105"
                 />
 
@@ -1031,17 +1237,17 @@ const ArchitectProfileSection = ({ loading }) => {
                     </span>
                   </div>
                   <p className="font-mono text-[10px] text-zinc-400 tracking-wider">
-                    SOFTWARE ARCHITECT // CODE ✦ BUILD ✦ SCALE
+                    FULL-STACK DEVELOPER // CODE ✦ BUILD ✦ SCALE
                   </p>
                 </div>
               </div>
             </div>
 
             {/* Quick Status Bar Below Photo */}
-            <div className="w-full mt-4 bg-zinc-950/70 border border-zinc-850 p-4 rounded-2xl flex items-center justify-between font-mono text-xs text-zinc-400">
+            <div className="w-full mt-4 bg-zinc-950/70 border border-zinc-800 p-4 rounded-2xl flex items-center justify-between font-mono text-xs text-zinc-400">
               <div className="flex items-center gap-2">
                 <span className="text-red-500">⚡</span>
-                <span className="text-zinc-300">Independent Architect</span>
+                <span className="text-zinc-300">Independent Developer</span>
               </div>
               <div className="flex items-center gap-2">
                 <span className="text-zinc-600">//</span>
@@ -1061,17 +1267,17 @@ const ArchitectProfileSection = ({ loading }) => {
               <div className="flex items-center gap-3 mb-3">
                 <span className="w-2.5 h-2.5 rounded-full bg-red-600 animate-pulse" />
                 <span className="font-mono text-xs tracking-[0.3em] uppercase text-red-500 font-bold">
-                  // THE ARCHITECT MANIFESTO // SYSTEM CORE
+                  // DEVELOPER PROFILE // SYSTEM CORE
                 </span>
               </div>
 
               <h2 className="text-3xl sm:text-4xl md:text-5xl font-black uppercase text-white tracking-tight leading-[1.12]">
-                Architecting <span className="text-transparent bg-clip-text bg-gradient-to-r from-red-500 via-red-600 to-amber-500">Resilient Full-Stack Systems</span> with Zero Compromise.
+                Building <span className="text-transparent bg-clip-text bg-gradient-to-r from-red-500 via-red-600 to-amber-500">Resilient Full-Stack Systems</span> with Clean Code.
               </h2>
             </div>
 
             {/* 2. Stylized Modern Narrative with Cyber Accents */}
-            <div className="profile-content-stagger space-y-4 text-zinc-300 text-sm md:text-base leading-relaxed bg-zinc-950/60 border border-zinc-850 p-6 md:p-8 rounded-3xl backdrop-blur-md relative overflow-hidden">
+            <div className="profile-content-stagger space-y-4 text-zinc-300 text-sm md:text-base leading-relaxed bg-zinc-950/60 border border-zinc-800 p-6 md:p-8 rounded-3xl backdrop-blur-md relative overflow-hidden">
               <div className="absolute top-0 right-0 px-4 py-1.5 font-mono text-[9px] text-zinc-500 uppercase tracking-widest bg-zinc-900/80 border-b border-l border-zinc-800 rounded-bl-2xl">
                 CORE_NARRATIVE
               </div>
@@ -1084,15 +1290,15 @@ const ArchitectProfileSection = ({ loading }) => {
                 My engineering stack spans robust backend services with <strong className="text-zinc-200">Java</strong> and <strong className="text-zinc-200">Python</strong>, dynamic interactive motion with <strong className="text-zinc-200">React</strong> & GSAP, and rock-solid relational database integrity using <strong className="text-zinc-200">MySQL</strong> and <strong className="text-zinc-200">PostgreSQL</strong>.
               </p>
 
-              {/* "Eager to Learn" Special Spotlight Callout */}
+              {/* Engineering Focus Spotlight Callout */}
               <div className="mt-4 p-4 rounded-2xl bg-red-950/20 border border-red-900/40 flex items-start gap-3">
                 <span className="text-xl text-red-500 shrink-0 mt-0.5">⚡</span>
                 <div>
                   <h4 className="font-mono text-xs font-bold text-red-400 uppercase tracking-wider mb-1">
-                    Insatiable Curiosity & Continuous Evolution
+                    Engineering Focus & Modern Workflows
                   </h4>
                   <p className="text-xs text-zinc-400 leading-relaxed">
-                    Always eager to explore and master emerging technologies, microservice designs, AI workflows, and performance optimization techniques to push beyond ordinary boundaries.
+                    Focused on clean API design, reliable relational databases, AI-assisted workflows, and fast, maintainable frontend architecture.
                   </p>
                 </div>
               </div>
@@ -1110,7 +1316,7 @@ const ArchitectProfileSection = ({ loading }) => {
               </div>
               <div className="px-3.5 py-1.5 rounded-xl bg-zinc-950 border border-zinc-800 text-zinc-300 flex items-center gap-2">
                 <span className="text-emerald-400">✦</span>
-                <span>Always Eager to Learn</span>
+                <span>Production-Ready Builds</span>
               </div>
             </div>
 
@@ -1143,7 +1349,7 @@ const ArchitectProfileSection = ({ loading }) => {
                   window.dispatchEvent(new CustomEvent("cursorHover", { detail: tech.id.toUpperCase() }));
                 }}
                 onMouseLeave={() => window.dispatchEvent(new CustomEvent("cursorLeave"))}
-                className={`tech-power-node bg-zinc-950/80 border border-zinc-800/80 p-5 rounded-2xl hover:${tech.border} hover:bg-zinc-900/40 transition-all duration-300 group cursor-none relative overflow-hidden flex flex-col justify-between`}
+                className={`tech-power-node bg-zinc-950/80 border border-zinc-800/80 p-5 rounded-2xl ${tech.hoverBorder} hover:bg-zinc-900/40 transition-all duration-300 group cursor-none relative overflow-hidden flex flex-col justify-between`}
               >
                 <div>
                   <div className="w-full h-1 bg-zinc-900/80 rounded-full overflow-hidden mb-3">
@@ -1187,6 +1393,7 @@ export default function App() {
   const [wordIndex, setWordIndex] = useState(0);
   const [selectedProject, setSelectedProject] = useState(null);
   const [cmdOpen, setCmdOpen] = useState(false);
+  const [contactOpen, setContactOpen] = useState(false);
   const [audioActive, setAudioActive] = useState(false);
 
   const handleAudioToggle = () => {
@@ -1212,6 +1419,7 @@ export default function App() {
       }
       if (e.key === 'Escape') {
         setCmdOpen(false);
+        setContactOpen(false);
         setSelectedProject(null);
       }
     };
@@ -1254,11 +1462,11 @@ export default function App() {
     },
     {
       id: "02",
-      title: "High-Performance 3D Cyberpunk Portfolio",
+      title: "Interactive Cyberpunk Developer Portfolio",
       category: "FRONTEND & UI ARCHITECTURE",
       tags: ["React", "GSAP", "Tailwind", "Lenis", "Web Audio"],
-      description: "A high-performance cinematic developer portfolio built with React 19, GSAP ScrollTrigger pinned horizontal timelines, Lenis inertia scrolling, and synthetic Web Audio API sound synthesis.",
-      details: "Orchestrated 60fps smooth scrolling with Lenis and GSAP ScrollTrigger. Engineered context-aware dynamic cursor followers, 3D card tilt physics, CRT scanline HUD overlays, and zero-asset Web Audio API synthesizers."
+      description: "A high-performance cinematic developer portfolio built with React 19, GSAP ScrollTrigger pinned horizontal timelines, Lenis inertia scrolling, and procedural Web Audio API sound synthesis.",
+      details: "Orchestrated 60fps smooth scrolling with Lenis and GSAP ScrollTrigger. Engineered context-aware dynamic cursor followers, perspective card tilt physics, CRT scanline HUD overlays, procedural Web Audio API sound effects, and toggleable ambient audio."
     },
     {
       id: "03",
@@ -1290,7 +1498,7 @@ export default function App() {
       num: "02",
       title: "Motion-Rich Web Frontends",
       category: "60FPS MOTION",
-      desc: "Cutting-edge React 19 web applications with bespoke GSAP motion, WebGL shaders, and silky smooth GPU-accelerated interfaces.",
+      desc: "Cutting-edge React 19 web applications with bespoke GSAP motion, Canvas 2D visuals, and silky smooth GPU-accelerated interfaces.",
       border: "hover:border-cyan-500/60",
     },
     {
@@ -1543,9 +1751,9 @@ export default function App() {
         {/* Corner HUD Telemetry Badges (Unboxed, Borderless, Dimmed ~25-30% Further for Subtle Atmospheric Telemetry) */}
         <div className="absolute bottom-10 left-6 md:left-12 z-40 hidden sm:flex items-center gap-2.5 font-mono text-[10px] tracking-[0.22em] select-none pointer-events-none opacity-75">
           <span className="w-1.5 h-1.5 rounded-full bg-red-600 animate-pulse" />
-          <span className="text-zinc-400 font-normal">FULL STACK ARCHITECT</span>
+          <span className="text-zinc-400 font-normal">FULL STACK DEVELOPER</span>
           <span className="text-zinc-600">//</span>
-          <span className="text-red-500/80 font-normal">JAVA & MERN</span>
+          <span className="text-red-500/80 font-normal">JAVA · PYTHON · REACT</span>
         </div>
 
         <div className="absolute bottom-10 right-6 md:right-12 z-40 hidden sm:flex items-center gap-2.5 font-mono text-[10px] tracking-[0.22em] select-none pointer-events-none opacity-75">
@@ -1600,13 +1808,13 @@ export default function App() {
                 </span>
               </h2>
               <p className="about-reveal text-zinc-300 text-base md:text-lg leading-relaxed mb-6 font-light">
-                I partner with forward-thinking businesses and engineering teams to transform ambitious product ideas into production-ready, high-throughput digital systems. I approach every challenge through the lens of a systems architect — ensuring that the foundation beneath the surface is just as bulletproof as the visual interface on top.
+                I partner with forward-thinking businesses and engineering teams to transform ambitious product ideas into production-ready, high-throughput digital systems. I approach every challenge with a systems-first mindset — ensuring that the foundation beneath the surface is just as bulletproof as the visual interface on top.
               </p>
               <p className="about-reveal text-zinc-400 text-sm md:text-base leading-relaxed mb-8">
                 Whether designing thread-safe backend architectures, eliminating database bottlenecks, or choreographing 60fps GPU interactions, my standard is absolute precision with zero technical compromise.
               </p>
 
-              <div className="about-reveal flex items-center gap-4 p-4 rounded-2xl bg-zinc-950/80 border border-zinc-850">
+              <div className="about-reveal flex items-center gap-4 p-4 rounded-2xl bg-zinc-950/80 border border-zinc-800">
                 <span className="text-2xl text-red-500">✦</span>
                 <div>
                   <h4 className="font-mono text-xs font-bold text-white uppercase tracking-wider mb-0.5">
@@ -1624,7 +1832,7 @@ export default function App() {
                 {services.map((service) => (
                   <div
                     key={service.num}
-                    className={`service-card-reveal bg-zinc-950/90 border border-zinc-850/80 p-6 rounded-2xl ${service.border} hover:bg-zinc-900/50 transition-all duration-300 group cursor-none flex flex-col justify-between`}
+                    className={`service-card-reveal bg-zinc-950/90 border border-zinc-800/80 p-6 rounded-2xl ${service.border} hover:bg-zinc-900/50 transition-all duration-300 group cursor-none flex flex-col justify-between`}
                     onMouseEnter={() => {
                       soundFx.playHover();
                       window.dispatchEvent(new CustomEvent("cursorHover", { detail: service.category }));
@@ -1656,7 +1864,10 @@ export default function App() {
       </section>
 
       {/* FOOTER & MARQUEE */}
-      <Footer />
+      <Footer onOpenContact={() => setContactOpen(true)} />
+
+      {/* CONTACT MODAL */}
+      <ContactModal isOpen={contactOpen} onClose={() => setContactOpen(false)} />
 
       {/* PROJECT MODAL OVERLAY */}
       {selectedProject && (
