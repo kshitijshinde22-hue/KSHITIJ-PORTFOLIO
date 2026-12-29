@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
@@ -6,6 +6,8 @@ import Lenis from 'lenis';
 import { soundFx } from './soundFx';
 import GravityStack from './GravityStack';
 import './App.css';
+
+const LusionShowcase = lazy(() => import('./components/LusionShowcase/LusionShowcase'));
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -1790,6 +1792,11 @@ export default function App() {
         onCollide={(v) => soundFx.playCollision?.(v)}
         onHover={() => soundFx.playHover()}
       />
+
+      {/* LUSION-INSPIRED 3D WEBGL PORTRAIT SHOWCASE (MORPH / AUTO / SCROLL) */}
+      <Suspense fallback={<section id="craft" className="w-full h-screen bg-black border-t border-zinc-900" />}>
+        <LusionShowcase />
+      </Suspense>
 
       {/* SCENE 4: CAPABILITIES & SCOPE */}
       <section id="about" className="about-section relative w-full min-h-screen bg-black flex items-center py-24 z-40 border-t border-zinc-900 overflow-hidden">
