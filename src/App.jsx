@@ -785,6 +785,79 @@ const ContactModal = ({ isOpen, onClose }) => {
 };
 
 // ==========================================
+// LIVE VISITOR COUNTER (BASE 500 + REAL VISITS)
+// ==========================================
+const VISIT_COUNTER_KEY = 'workwithkshitij-portfolio-visits-v1';
+const VISIT_BASE_OFFSET = 500;
+const VISIT_API_BASE = 'https://countapi.mileshilliard.com/api/v1';
+
+const VisitorCounter = () => {
+  const [visits, setVisits] = useState(null);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const loadVisits = async () => {
+      try {
+        const isLocal =
+          window.location.hostname === 'localhost' ||
+          window.location.hostname === '127.0.0.1';
+        const alreadyCounted = sessionStorage.getItem('portfolio_visit_counted') === '1';
+        const shouldHit = !isLocal && !alreadyCounted;
+
+        // Mark synchronously before fetch so React StrictMode never double-increments
+        if (shouldHit) {
+          sessionStorage.setItem('portfolio_visit_counted', '1');
+        }
+
+        const endpoint = shouldHit
+          ? `${VISIT_API_BASE}/hit/${VISIT_COUNTER_KEY}`
+          : `${VISIT_API_BASE}/get/${VISIT_COUNTER_KEY}`;
+
+        const res = await fetch(endpoint);
+        if (!res.ok) {
+          if (res.status === 404 && !cancelled) {
+            setVisits(VISIT_BASE_OFFSET);
+          }
+          return;
+        }
+
+        const data = await res.json();
+        const realCount = Number(data?.value);
+        if (Number.isFinite(realCount) && !cancelled) {
+          const total = VISIT_BASE_OFFSET + realCount;
+          setVisits(total);
+          sessionStorage.setItem('portfolio_visit_cached', String(total));
+        }
+      } catch {
+        const cached = Number(sessionStorage.getItem('portfolio_visit_cached'));
+        if (Number.isFinite(cached) && cached >= VISIT_BASE_OFFSET && !cancelled) {
+          setVisits(cached);
+        }
+      }
+    };
+
+    loadVisits();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  if (visits === null) return null;
+
+  return (
+    <div
+      className="flex items-center gap-2 font-mono text-[11px] tracking-widest text-zinc-400 bg-zinc-950/80 border border-zinc-800/80 px-3.5 py-1.5 rounded-full tabular-nums"
+      aria-label={`Total site visits: ${visits}`}
+    >
+      <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse shadow-[0_0_8px_rgba(239,68,68,0.8)]" />
+      <span className="text-zinc-500">VISITS //</span>
+      <span className="text-zinc-200 font-medium">{visits.toLocaleString('en-US')}</span>
+    </div>
+  );
+};
+
+// ==========================================
 // FOOTER & KINETIC MARQUEE SECTION
 // ==========================================
 const Footer = ({ onOpenContact }) => {
@@ -911,6 +984,14 @@ const Footer = ({ onOpenContact }) => {
               </a>
             );
           })}
+        </div>
+
+        {/* Bottom Copyright & Live Visitor Counter Bar */}
+        <div className="w-full mt-12 pt-6 border-t border-zinc-900/70 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <span className="font-mono text-[11px] tracking-[0.2em] uppercase text-zinc-500">
+            © 2026 KSHITIJ SHINDE
+          </span>
+          <VisitorCounter />
         </div>
       </div>
     </footer>
